@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "37 4 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  fast:
+    name: Fast
+    permissions:
+      contents: read
+    uses: acasaorg/.github/.github/workflows/fast.yml@f2ccc29592afbe9262e9e12659181e5ab92150b3 # main
+  security:
+    name: Security
+    permissions:
+      contents: read
+    uses: acasaorg/.github/.github/workflows/security.yml@f2ccc29592afbe9262e9e12659181e5ab92150b3 # main
+  docs:
+    name: Docs
+    permissions:
+      contents: read
+    uses: acasaorg/.github/.github/workflows/docs.yml@f2ccc29592afbe9262e9e12659181e5ab92150b3 # main
+  digests:
+    name: Pinned images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          install_args: bun
+      - run: make digests
+  result:
+    name: CI result
+    if: ${{ always() }}
+    needs: [fast, security, docs, digests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Fail unless every check passed
+        env:
+          PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+        run: test "$PASSED" = true

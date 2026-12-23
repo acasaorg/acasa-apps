@@ -1,0 +1,32 @@
+# App format
+
+An app is a folder in `apps/`. Its name is the app's `id`.
+
+| File | What it holds | Checked today |
+| --- | --- | --- |
+| `app.yaml` | What acasa needs to know. The exact fields are in [`schema/app.schema.json`](../schema/app.schema.json) | Yes |
+| `compose.yaml` | The containers | Yes |
+| `icon.svg` | The icon on the home screen | That it exists |
+| `hooks.yaml` | A database dump before a backup, if the app needs one | No, the format isn't decided |
+| `test/` | Sample data, and a check that the app really works | No, arrives with the upgrade tests |
+
+## Rules
+
+- **Images** are pinned by version and digest: `registry/name:version@sha256:...`.
+- **All state lives under the app's own data folder.** Use `${APP_DATA}/<folder>` in `compose.yaml`, and list each folder under `data` in `app.yaml`. No anonymous volumes. Media libraries outside this folder are never part of a rollback.
+- **No privileged containers, host networking or Docker socket** unless the app cannot work without it. An exception names the service, the kind and the reason. The user sees a visible warning. See the [review policy](review-policy.md).
+- **Secrets are generated on the user's server.** Never write one here.
+- **No published ports.** Containers listen on the server's internal address, and the gateway gives each app its port. That is how acasa keeps an app closed while it checks an update.
+- **Other kinds of ports**, such as AdGuard Home's DNS, are declared under `ports` in `app.yaml`. They can't be held closed, so the app's data is marked as at risk during the check.
+- **Only known options** are allowed in `compose.yaml`. The list is in [`tools/check.ts`](../tools/check.ts). Adding one needs the owner.
+
+`acasa-hostd` will check the same rules again on the user's server, because it trusts nothing that it didn't check itself.
+
+## Fields that need an explanation
+
+| Field | Meaning |
+| --- | --- |
+| `healthCheck.path` | Answers with status 200 only when the app really works. A failed check rolls the update back |
+| `networkIdentity` | Whether the app can sign people in by the identity that acasa passes on |
+| `minimumAcasaVersion` | The oldest acasa version that the app needs |
+| `example` | The app only proves that the checks work. It never appears in the store |

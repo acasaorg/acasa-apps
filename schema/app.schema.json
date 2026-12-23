@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/acasaorg/acasa-apps/main/schema/app.schema.json",
+  "title": "acasa app",
+  "description": "What acasa needs to know about an app, next to its compose.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "description", "category", "version", "source", "maintainers", "web", "healthCheck", "data", "minimumMemoryMB", "gpu", "networkIdentity"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "description": "The same as the folder name", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "name": { "description": "Name shown to people", "type": "string", "minLength": 1 },
+    "description": { "description": "One sentence that says what the app is for", "type": "string", "minLength": 1, "maxLength": 160 },
+    "category": { "enum": ["photos", "media", "files", "documents", "home", "network", "passwords", "monitoring", "tools"] },
+    "version": { "description": "Version of the app itself", "type": "string", "minLength": 1 },
+    "source": { "description": "Where the app's source code is", "type": "string", "pattern": "^https://" },
+    "maintainers": { "description": "GitHub names of the people who look after this app here", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" } },
+    "example": { "description": "True for an app that only proves the checks work. It never appears in the store", "type": "boolean" },
+    "minimumAcasaVersion": { "description": "The oldest acasa version that this app needs", "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "web": {
+      "description": "Where the gateway finds the web page of the app",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "port"],
+      "properties": { "service": { "type": "string" }, "port": { "$ref": "#/$defs/port" } }
+    },
+    "ports": {
+      "description": "Ports that can't go through the gateway, such as DNS. They stay open while an update is checked, so data written then is at risk",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["service", "port", "protocol", "purpose"],
+        "properties": {
+          "service": { "type": "string" },
+          "port": { "$ref": "#/$defs/port" },
+          "protocol": { "enum": ["tcp", "udp"] },
+          "purpose": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "healthCheck": {
+      "description": "A page that answers with status 200 only when the app really works",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": { "path": { "type": "string", "pattern": "^/" } }
+    },
+    "data": {
+      "description": "Folders inside ${APP_DATA} that hold the app's state. Empty when it has none",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+    },
+    "minimumMemoryMB": { "type": "integer", "minimum": 1 },
+    "gpu": { "enum": ["none", "optional", "required"] },
+    "networkIdentity": { "description": "Whether the app can sign people in by the identity that acasa passes on", "type": "boolean" },
+    "settings": { "description": "JSON Schema of the settings that the user fills in", "type": "object" },
+    "exceptions": {
+      "description": "Extra power that the app can't work without. Shown to the user as a warning",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["service", "kind", "reason"],
+        "properties": {
+          "service": { "type": "string" },
+          "kind": { "enum": ["privileged", "host-network", "docker-socket"] },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": { "port": { "type": "integer", "minimum": 1, "maximum": 65535 } }
+}
