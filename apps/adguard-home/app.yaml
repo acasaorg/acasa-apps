@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+# icon.svg: by AdGuard, GPL-3.0, unchanged. From
+# https://github.com/AdguardTeam/AdGuardHome/blob/v1.0.3/client_v2/public/assets/favicon.svg
+id: adguard-home
+name: AdGuard Home
+description: Blocks ads and trackers for every device in your home that uses it for DNS.
+category: network
+version: 1.0.3
+source: https://github.com/AdguardTeam/AdGuardHome
+maintainers: [vladsendrix]
+web:
+  service: adguard-home
+  port: 80
+ports:
+  - service: adguard-home
+    port: 53
+    protocol: udp
+    purpose: DNS for the devices in your home
+  - service: adguard-home
+    port: 53
+    protocol: tcp
+    purpose: DNS for the devices in your home, for long answers
+healthCheck:
+  # Answers 200 only after the first setup. Before that, every page leads to it.
+  path: /login.html
+data: [conf, work]
+minimumMemoryMB: 256
+gpu: none
+networkIdentity: false

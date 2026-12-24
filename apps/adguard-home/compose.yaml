@@ -1,0 +1,16 @@
+services:
+  adguard-home:
+    image: docker.io/adguard/adguardhome:v1.0.3@sha256:3b4649c9b1488ba0f4aca57c9a054bf70af1d712d34accd061c7d6fb7e450eb5
+    restart: unless-stopped
+    # The image's own command, and --web-addr. Without it, the first setup is on
+    # port 3000 and everything after it on port 80, but the gateway knows one port.
+    command:
+      - --no-check-update
+      - --web-addr=0.0.0.0:80
+      - -c
+      - /opt/adguardhome/conf/AdGuardHome.yaml
+      - -w
+      - /opt/adguardhome/work
+    volumes:
+      - ${APP_DATA}/conf:/opt/adguardhome/conf
+      - ${APP_DATA}/work:/opt/adguardhome/work
