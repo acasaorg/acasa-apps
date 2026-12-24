@@ -2,7 +2,7 @@
 
 The app catalogue of acasa. The promise: every app update is tested before users get it.
 
-> **In early development.** The catalogue holds one tiny example app that proves the checks work. No acasa server can install from it yet, and the upgrade tests don't exist yet.
+> **In early development.** The catalogue holds five apps that nobody has started from these files yet, and one tiny example that proves the checks work. No acasa server can install from it yet, and the upgrade tests don't exist yet.
 
 ## What an app looks like
 
