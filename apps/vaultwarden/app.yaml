@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+# icon.svg: by the Vaultwarden project, AGPL-3.0, unchanged. From
+# https://github.com/dani-garcia/vaultwarden/blob/1.38.0/resources/vaultwarden-icon.svg
+id: vaultwarden
+name: Vaultwarden
+description: Keeps your passwords, and works with the Bitwarden apps. Its web page needs HTTPS.
+category: passwords
+version: 1.38.0
+source: https://github.com/dani-garcia/vaultwarden
+maintainers: [vladsendrix]
+web:
+  service: vaultwarden
+  port: 80
+healthCheck:
+  # Also asks the database.
+  path: /alive
+data: [data]
+minimumMemoryMB: 128
+gpu: none
+networkIdentity: false
