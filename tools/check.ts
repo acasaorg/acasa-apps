@@ -31,10 +31,17 @@ const ALLOWED = new Set([
   "volumes",
 ]);
 
-export function check({ folder, files, app, compose }: App): string[] {
+export function check({ folder, files, app, compose, icon }: App): string[] {
   const problems: string[] = [];
   for (const name of ["app.yaml", "compose.yaml", "icon.svg"]) {
     if (!files.includes(name)) problems.push(`${name} is missing`);
+  }
+  if (icon !== undefined) {
+    if (!/<svg(?=[\s/>])/i.test(icon)) problems.push("icon.svg: has no svg element");
+    if (/<script(?=[\s/>])/i.test(icon)) problems.push("icon.svg: has a script element");
+    if (/\son[a-z]+\s*=/i.test(icon) || /javascript\s*:/i.test(icon)) {
+      problems.push("icon.svg: has an attribute that runs code");
+    }
   }
   if (!validate(app)) {
     for (const e of validate.errors ?? [])

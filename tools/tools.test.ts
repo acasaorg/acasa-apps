@@ -6,11 +6,14 @@ import { parseImage, platformsOf } from "./digests.ts";
 
 const digest = `sha256:${"a".repeat(64)}`;
 const image = `ghcr.io/some/app:1.0@${digest}`;
+const icon =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2f5d50"/></svg>';
 
 function example(service: object, app: object = {}): App {
   return {
     folder: "some-app",
     files: ["app.yaml", "compose.yaml", "icon.svg"],
+    icon,
     app: {
       id: "some-app",
       name: "Some app",
@@ -82,4 +85,33 @@ test("reads images and platforms", () => {
   expect(
     platformsOf({ manifests: [{ platform: { os: "linux", architecture: "arm64" } }] }),
   ).toEqual(new Set(["linux/arm64"]));
+});
+
+test("refuses a missing icon.svg", () => {
+  const app = example({});
+  app.files = app.files.filter((name) => name !== "icon.svg");
+  app.icon = undefined;
+  expect(check(app).join()).toContain("icon.svg is missing");
+});
+
+test("refuses an icon without an svg element", () => {
+  const app = example({});
+  app.icon = "<div></div>";
+  expect(check(app).join()).toContain("has no svg element");
+});
+
+test("refuses an icon with a script element", () => {
+  const app = example({});
+  app.icon = "<SVG><SCRIPT>alert(1)</SCRIPT></SVG>";
+  expect(check(app).join()).toContain("has a script element");
+});
+
+test("refuses an icon with an attribute that runs code", () => {
+  const app = example({});
+  app.icon = '<svg ONLOAD="alert(1)"></svg>';
+  expect(check(app).join()).toContain("runs code");
+});
+
+test("accepts a good icon", () => {
+  expect(check(example({}))).toEqual([]);
 });
