@@ -137,36 +137,73 @@ test("accepts what drawing programs write", () => {
 });
 
 /** Levels of groups, where each draws the one before ten times. */
-function levels(count: number, draw: (id: string) => string, wrap = "g") {
+function levels(count: number, draw: (id: string) => string, { wrap = "g", times = 10 } = {}) {
   let inside = '<path id="l0" d="M0 0h1"/>';
   for (let i = 1; i <= count; i++) {
-    inside += `<${wrap} id="l${i}">${draw(`l${i - 1}`).repeat(10)}</${wrap}>`;
+    inside += `<${wrap} id="l${i}">${draw(`l${i - 1}`).repeat(times)}</${wrap}>`;
   }
   return svg(inside);
 }
 
 const multiplied = "draws more than 2000 elements";
+const inUse = 'what a "use" points to may only refer to gradients';
+const inMask = "what a mask or clip path points to may only refer to gradients";
 refuses({
+  // fill is inherited: each path in the group draws the pattern before it again.
+  "patterns that multiply through an inherited fill": [
+    levels(12, (id) => `<g fill="url(#${id})">${'<path d="M0 0h64v64h-64z"/>'.repeat(10)}</g>`, {
+      wrap: "pattern",
+      times: 1,
+    }),
+    'the element "pattern" is not allowed',
+  ],
   "a use that points to another use": [
     svg('<path id="a"/><use id="b" href="#a"/><use href="#b"/>'),
-    'may not contain another "use"',
+    inUse,
   ],
   "a use that points to a group with a use": [
     svg('<path id="a"/><g id="b"><use href="#a"/></g><use href="#b"/>'),
-    'may not contain another "use"',
+    inUse,
   ],
-  "a use inside its own target": [svg('<g id="a"><use href="#a"/></g>'), "may not contain"],
-  "use elements that multiply": [levels(6, (id) => `<use href="#${id}"/>`), multiplied],
-  "patterns that multiply": [
-    levels(6, (id) => `<path fill="url(#${id})"/>`, "pattern"),
-    multiplied,
+  "a use inside its own target": [svg('<g id="a"><use href="#a"/></g>'), inUse],
+  "use elements that multiply": [levels(6, (id) => `<use href="#${id}"/>`), inUse],
+  "a use that points to a group with a mask": [
+    svg('<mask id="m"/><g id="a" mask="url(#m)"/><use href="#a"/>'),
+    inUse,
   ],
-  "masks that multiply": [levels(6, (id) => `<path mask="url(#${id})"/>`, "mask"), multiplied],
+  "masks that multiply": [
+    levels(6, (id) => `<path mask="url(#${id})"/>`, { wrap: "mask" }),
+    inMask,
+  ],
   "clip paths that multiply in a style": [
-    levels(6, (id) => `<path style="clip-path:url('#${id}')"/>`, "clipPath"),
+    levels(6, (id) => `<path style="clip-path:url('#${id}')"/>`, { wrap: "clipPath" }),
+    inMask,
+  ],
+  "a clip path that is itself clipped": [
+    svg('<clipPath id="a"/><clipPath id="b" clip-path="url(#a)"/><g clip-path="url(#b)"/>'),
+    inMask,
+  ],
+  "a mask that uses itself": [svg('<mask id="a"><g mask="url(#a)"/></mask>'), inMask],
+  "a use in a mask that has a mask too": [
+    svg(
+      '<path id="p"/><mask id="a"/><mask id="b"><use href="#p" mask="url(#a)"/></mask><g mask="url(#b)"/>',
+    ),
+    inMask,
+  ],
+  "a use with two links": [
+    svg('<path id="p"/><g id="b"><use href="#p"/></g><use href="#p" xlink:href="#b"/>', XLINK),
+    inUse,
+  ],
+  "masks, use elements and groups that multiply": [
+    svg(
+      `<g id="a">${"<path/>".repeat(20)}</g><mask id="m">${'<use href="#a"/>'.repeat(20)}</mask>${'<g mask="url(#m)"/>'.repeat(20)}`,
+    ),
     multiplied,
   ],
-  "a mask that uses itself": [svg('<mask id="a"><g mask="url(#a)"/></mask>'), multiplied],
+  "one element with thousands of masks": [
+    svg(`<mask id="a"/><g mask="${"url(#a)".repeat(8000)}"/>`),
+    multiplied,
+  ],
   "a few use elements of a large group": [
     svg(`<g id="a">${"<path/>".repeat(300)}</g>${'<use href="#a"/>'.repeat(10)}`),
     multiplied,
@@ -179,6 +216,15 @@ refuses({
     "control character",
   ],
   "a control character as a reference in a text": [svg("<title>&#0;</title>"), "control character"],
+});
+
+test("accepts gradients in everything that is drawn again", () => {
+  const paint = '<linearGradient id="base"/><linearGradient id="paint" href="#base"/>';
+  const path = '<path fill="url(#paint)"/>';
+  const icon = svg(
+    `${paint}<g id="a">${path}</g><use href="#a"/><mask id="m">${path}</mask><g mask="url(#m)"/>`,
+  );
+  expect(checkIcon(icon)).toEqual([]);
 });
 
 test("accepts a shape that is used many times, also in a mask", () => {
