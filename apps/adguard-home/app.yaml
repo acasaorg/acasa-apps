@@ -21,8 +21,10 @@ ports:
     protocol: tcp
     purpose: DNS for the devices in your home, for long answers
 healthCheck:
-  # Answers 200 only after the first setup. Before that, every page leads to it.
-  path: /login.html
+  # Before the first setup, every page except /assets/ leads to the setup, and acasa
+  # opens a new app only after this check. So it says that the web server runs, but
+  # not that AdGuard Home is set up.
+  path: /assets/favicon.svg
 data: [conf, work]
 minimumMemoryMB: 256
 gpu: none
