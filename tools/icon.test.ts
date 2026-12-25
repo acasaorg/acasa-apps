@@ -136,9 +136,70 @@ test("accepts what drawing programs write", () => {
   expect(checkIcon(icon)).toEqual([]);
 });
 
-test("a deeply nested icon doesn't stop the check", () => {
-  const deep = svg("<g>".repeat(20_000) + "</g>".repeat(20_000));
-  expect(checkIcon(deep)).toEqual([]);
+/** Levels of groups, where each draws the one before ten times. */
+function levels(count: number, draw: (id: string) => string, wrap = "g") {
+  let inside = '<path id="l0" d="M0 0h1"/>';
+  for (let i = 1; i <= count; i++) {
+    inside += `<${wrap} id="l${i}">${draw(`l${i - 1}`).repeat(10)}</${wrap}>`;
+  }
+  return svg(inside);
+}
+
+const multiplied = "draws more than 2000 elements";
+refuses({
+  "a use that points to another use": [
+    svg('<path id="a"/><use id="b" href="#a"/><use href="#b"/>'),
+    'may not contain another "use"',
+  ],
+  "a use that points to a group with a use": [
+    svg('<path id="a"/><g id="b"><use href="#a"/></g><use href="#b"/>'),
+    'may not contain another "use"',
+  ],
+  "a use inside its own target": [svg('<g id="a"><use href="#a"/></g>'), "may not contain"],
+  "use elements that multiply": [levels(6, (id) => `<use href="#${id}"/>`), multiplied],
+  "patterns that multiply": [
+    levels(6, (id) => `<path fill="url(#${id})"/>`, "pattern"),
+    multiplied,
+  ],
+  "masks that multiply": [levels(6, (id) => `<path mask="url(#${id})"/>`, "mask"), multiplied],
+  "clip paths that multiply in a style": [
+    levels(6, (id) => `<path style="clip-path:url('#${id}')"/>`, "clipPath"),
+    multiplied,
+  ],
+  "a mask that uses itself": [svg('<mask id="a"><g mask="url(#a)"/></mask>'), multiplied],
+  "a few use elements of a large group": [
+    svg(`<g id="a">${"<path/>".repeat(300)}</g>${'<use href="#a"/>'.repeat(10)}`),
+    multiplied,
+  ],
+  "a file that is too large": [svg(`<path d="${"M0 0 ".repeat(20_000)}"/>`), "larger than 64 KB"],
+  "a NUL character": [svg("<title>a\0b</title>"), "control character"],
+  "another control character": [svg("<title>a\u001Bb</title>"), "control character"],
+  "a control character as a reference in an attribute": [
+    svg("", 'id="a&#1;"'),
+    "control character",
+  ],
+  "a control character as a reference in a text": [svg("<title>&#0;</title>"), "control character"],
+});
+
+test("accepts a shape that is used many times, also in a mask", () => {
+  const uses = '<use href="#a"/>'.repeat(30);
+  const icon = svg(
+    `<path id="a" d="M0 0h1"/><g mask="url(#m)">${uses}</g><mask id="m">${uses}</mask>`,
+  );
+  expect(checkIcon(icon)).toEqual([]);
+});
+
+test("long values and deep nesting don't slow the check down", () => {
+  const start = performance.now();
+  const long = 60_000;
+  for (const value of ["a".repeat(long), " ".repeat(long), "a ".repeat(long / 2)]) {
+    expect(checkIcon(svg(`<path d="${value}"/>`))).toEqual([]);
+    expect(checkIcon(svg(`<path d="${value}("/>`)).join()).toContain("a value that is not allowed");
+  }
+  expect(checkIcon(svg("<g>".repeat(1000) + "</g>".repeat(1000)))).toEqual([]);
+  expect(checkIcon(svg("<g>".repeat(9000) + "</g>".repeat(9000))).join()).toContain(multiplied);
+  // It takes a fraction of this. The search that this replaces took more than two seconds for one.
+  expect(performance.now() - start).toBeLessThan(2000);
 });
 
 test("the check of an app includes its icon", () => {

@@ -27,8 +27,10 @@ An app is a folder in `apps/`. Its name is the app's `id`.
 An icon comes from outside, and an SVG can hold scripts and load other files. So `icon.svg` may only draw. The check reads it as XML, and refuses whatever isn't on its lists:
 
 - The outermost element is `svg` in the SVG namespace. No DOCTYPE, no processing instructions, no CDATA.
-- **Only listed elements and attributes:** shapes, groups, gradients, patterns, masks and `use`. No text, filters, pictures, links to pages or animations. The notes that Inkscape leaves are fine.
+- **Only listed elements and attributes:** shapes, groups, gradients, patterns, masks and `use`. No text, filters, pictures, links to pages or animations. Of the notes that Inkscape leaves, only the usual ones pass.
 - **Links only lead to a place in the file,** as `#name` or `url(#name)`.
+- **A drawing may not multiply.** What a `use` points to may not contain another `use`, and the icon may draw at most 2,000 elements, counting each repeated one. Otherwise a tiny file could freeze a browser.
+- At most 64 KB, and no control characters.
 - `style` as an attribute takes the listed properties. A `<style>` element is refused.
 
 The lists are in [`tools/icon.ts`](../tools/icon.ts). When a good icon is refused, export it again as a plain or optimized SVG, with text turned into paths. Adding to a list needs the owner.

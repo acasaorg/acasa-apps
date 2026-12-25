@@ -48,8 +48,20 @@ const FUNCTIONS = words("hsl hsla matrix rgb rgba rotate scale skewX skewY trans
 const DECLARATION =
   /^version\s*=\s*["']1\.0["'](\s+encoding\s*=\s*["']utf-8["'])?(\s+standalone\s*=\s*["'](yes|no)["'])?\s*$/i;
 
+/** Characters that XML doesn't allow, or that nobody can see. */
+const CONTROL = /[^\P{Cc}\t\n\r]|[\uFFFE\uFFFF]/u;
+
+/** A reference to another element, in a value. */
+const REFERENCE = /\burl\((["']?)#([\w.-]+)\1\)/g;
+
+const MAX_BYTES = 64 * 1024;
+/** How many elements a browser may have to draw, when it follows every reference. */
+const MAX_DRAWN = 2000;
+
 /** What is wrong with an icon. The list is empty when it is fine. */
 export function checkIcon(text: string): string[] {
+  if (Buffer.byteLength(text) > MAX_BYTES) return [`is larger than ${MAX_BYTES / 1024} KB`];
+  if (CONTROL.test(text)) return ["contains a control character"];
   let document;
   try {
     // Not as image/svg+xml, which would take a file without a namespace for an SVG.
@@ -71,6 +83,7 @@ export function checkIcon(text: string): string[] {
   const waiting: Node[] = [...document.childNodes];
   for (let node = waiting.pop(); node !== undefined; node = waiting.pop()) {
     const value = node.nodeValue ?? "";
+    if (CONTROL.test(value)) say("contains a control character");
     if (isElement(node)) {
       checkElement(node, say);
       for (const child of node.childNodes) waiting.push(child);
@@ -90,7 +103,54 @@ export function checkIcon(text: string): string[] {
       say(`${node.nodeName} is not allowed`);
     }
   }
+  if (root) checkGrowth(root, say);
   return [...problems];
+}
+
+/**
+ * A `use` draws its target again, and so do masks, patterns and clip paths. When targets refer to
+ * further ones, they multiply, and a file of 2 KB can keep a browser busy for minutes.
+ */
+function checkGrowth(root: Element, say: (problem: string) => void) {
+  const elements = [root, ...root.getElementsByTagName("*")];
+  const byId = new Map<string, Element>();
+  for (const element of elements) {
+    const id = element.getAttribute("id");
+    if (id !== null && !byId.has(id)) byId.set(id, element);
+  }
+
+  const uses = elements.filter((element) => element.localName === "use");
+  const used = new Set(uses.flatMap((use) => targetsOf(use, byId, "href")));
+  for (const use of uses) {
+    for (let at: Node | null = use; at !== null; at = at.parentNode) {
+      if (isElement(at) && used.has(at))
+        say('what a "use" points to may not contain another "use"');
+    }
+  }
+
+  // Goes the way a browser does, and gives up at the limit. So a circle ends here as well.
+  const waiting = [root];
+  let drawn = 0;
+  for (let element = waiting.pop(); element !== undefined; element = waiting.pop()) {
+    drawn += 1;
+    if (drawn > MAX_DRAWN) {
+      say(`draws more than ${MAX_DRAWN} elements, counting each repeated one`);
+      return;
+    }
+    for (const child of element.childNodes) if (isElement(child)) waiting.push(child);
+    for (const target of targetsOf(element, byId)) waiting.push(target);
+  }
+}
+
+/** The elements that the attributes of this one refer to, or only the attribute with this name. */
+function targetsOf(element: Element, byId: Map<string, Element>, only?: string): Element[] {
+  const ids: string[] = [];
+  for (const { localName, value } of element.attributes) {
+    if (only !== undefined && localName !== only) continue;
+    if (localName === "href") ids.push(value.replace(/^#/, ""));
+    else for (const [, , id = ""] of value.matchAll(REFERENCE)) ids.push(id);
+  }
+  return ids.map((id) => byId.get(id)).filter((target) => target !== undefined);
 }
 
 function isElement(node: Node): node is Element {
@@ -104,6 +164,7 @@ function checkElement(element: Element, say: (problem: string) => void) {
   for (const { name, localName, namespaceURI, value } of element.attributes) {
     const where = `"${name}" of "${element.nodeName}"`;
     const plain = namespaceURI === null;
+    if (CONTROL.test(value)) say(`${where} contains a control character`);
     if (namespaceURI === XMLNS) continue;
     // First of all, whatever the namespace: HTML goes by the written name alone.
     if (localName === "href" || localName === "src") {
@@ -144,6 +205,7 @@ function checkStyle(style: string, where: string, say: (problem: string) => void
 function onlyDraws(value: string): boolean {
   // Escapes and comments could hide the name of a function.
   if (/\\|\/\*|@/.test(value)) return false;
-  const rest = value.replaceAll(/\burl\((["']?)#[\w.-]+\1\)/g, "");
-  return [...rest.matchAll(/([\w-]*)\s*\(/g)].every(([, name = ""]) => FUNCTIONS.has(name));
+  // Words and signs one by one. A search for a word before a bracket takes seconds on a long value.
+  const tokens = value.replaceAll(REFERENCE, ",").match(/[\w-]+|[^\w\s-]/g) ?? [];
+  return tokens.every((token, i) => token !== "(" || FUNCTIONS.has(tokens[i - 1] ?? ""));
 }
