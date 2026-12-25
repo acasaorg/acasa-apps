@@ -4,6 +4,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 
 import schema from "../schema/app.schema.json";
 import { type App, isObject, loadApps, servicesOf } from "./apps.ts";
+import { checkIcon } from "./icon.ts";
 
 const ajv = new Ajv2020({ allErrors: true });
 const validate = ajv.compile(schema);
@@ -37,12 +38,8 @@ export function check({ folder, files, app, compose, icon }: App): string[] {
     if (!files.includes(name)) problems.push(`${name} is missing`);
   }
   if (icon !== undefined) {
-    if (!/<svg(?=[\s/>])/i.test(icon)) problems.push("icon.svg: has no svg element");
-    if (/<script(?=[\s/>])/i.test(icon)) problems.push("icon.svg: has a script element");
-    if (/\son[a-z]+\s*=/i.test(icon) || /javascript\s*:/i.test(icon)) {
-      problems.push("icon.svg: has an attribute that runs code");
-    }
-  }
+    for (const problem of checkIcon(icon)) problems.push(`icon.svg: ${problem}`);
+  } else if (files.includes("icon.svg")) problems.push("icon.svg: is not a file");
   if (!validate(app)) {
     for (const e of validate.errors ?? [])
       problems.push(`app.yaml: ${e.instancePath || "/"} ${e.message}`);

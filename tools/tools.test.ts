@@ -123,19 +123,19 @@ test("platformsOf returns an empty set for no index", () => {
 test("refuses an icon without an svg element", () => {
   const app = example({});
   app.icon = "<div></div>";
-  expect(check(app).join()).toContain("has no svg element");
+  expect(check(app).join()).toContain("must be svg");
 });
 
 test("refuses an icon with a script element", () => {
   const app = example({});
   app.icon = "<SVG><SCRIPT>alert(1)</SCRIPT></SVG>";
-  expect(check(app).join()).toContain("has a script element");
+  expect(check(app).join()).toContain('"SCRIPT" is not allowed');
 });
 
 test("refuses an icon with an attribute that runs code", () => {
   const app = example({});
   app.icon = '<svg ONLOAD="alert(1)"></svg>';
-  expect(check(app).join()).toContain("runs code");
+  expect(check(app).join()).toContain('"ONLOAD" of "svg" is not allowed');
 });
 
 test("accepts a good icon", () => {
