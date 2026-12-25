@@ -11,6 +11,7 @@ export interface App {
   files: string[];
   app: unknown;
   compose: unknown;
+  icon: string | undefined;
 }
 
 export function isObject(value: unknown): value is Record<string, unknown> {
@@ -27,12 +28,17 @@ export async function loadApps(root = APPS): Promise<App[]> {
     const file = Bun.file(join(root, folder, name));
     return (await file.exists()) ? parse(await file.text()) : undefined;
   };
+  const readIcon = async (folder: string): Promise<string | undefined> => {
+    const file = Bun.file(join(root, folder, "icon.svg"));
+    return (await file.exists()) ? await file.text() : undefined;
+  };
   return Promise.all(
     folders.map(async (folder) => ({
       folder,
       files: await readdir(join(root, folder)),
       app: await read(folder, "app.yaml"),
       compose: await read(folder, "compose.yaml"),
+      icon: await readIcon(folder),
     })),
   );
 }

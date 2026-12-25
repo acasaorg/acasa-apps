@@ -4,6 +4,7 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 
 import schema from "../schema/app.schema.json";
 import { type App, isObject, loadApps, servicesOf } from "./apps.ts";
+import { checkIcon } from "./icon.ts";
 
 const ajv = new Ajv2020({ allErrors: true });
 const validate = ajv.compile(schema);
@@ -31,11 +32,14 @@ const ALLOWED = new Set([
   "volumes",
 ]);
 
-export function check({ folder, files, app, compose }: App): string[] {
+export function check({ folder, files, app, compose, icon }: App): string[] {
   const problems: string[] = [];
   for (const name of ["app.yaml", "compose.yaml", "icon.svg"]) {
     if (!files.includes(name)) problems.push(`${name} is missing`);
   }
+  if (icon !== undefined) {
+    for (const problem of checkIcon(icon)) problems.push(`icon.svg: ${problem}`);
+  } else if (files.includes("icon.svg")) problems.push("icon.svg: is not a file");
   if (!validate(app)) {
     for (const e of validate.errors ?? [])
       problems.push(`app.yaml: ${e.instancePath || "/"} ${e.message}`);
