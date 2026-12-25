@@ -83,3 +83,36 @@ test("reads images and platforms", () => {
     platformsOf({ manifests: [{ platform: { os: "linux", architecture: "arm64" } }] }),
   ).toEqual(new Set(["linux/arm64"]));
 });
+
+test("refuses a missing icon.svg", () => {
+  const app = example({});
+  app.files = ["app.yaml", "compose.yaml"];
+  expect(check(app).join()).toContain("icon.svg is missing");
+});
+
+test("refuses a web service that is not in compose.yaml", () => {
+  const problems = check(example({}, { web: { service: "other", port: 80 } })).join();
+  expect(problems).toContain('service "other" is not in compose.yaml');
+});
+
+test("refuses a data folder that no volume uses", () => {
+  expect(check(example({}, { data: ["db"] })).join()).toContain("is not used");
+});
+
+test("refuses a compose file without services", () => {
+  const app = example({});
+  app.compose = {};
+  expect(check(app).join()).toContain("has no services");
+});
+
+test("refuses an image without a digest", () => {
+  expect(() => parseImage("ghcr.io/some/app:1.0")).toThrow("digest");
+});
+
+test("maps docker.io to the registry API host", () => {
+  expect(parseImage(`docker.io/some/app:1.0@${digest}`).registry).toBe("registry-1.docker.io");
+});
+
+test("platformsOf returns an empty set for no index", () => {
+  expect(platformsOf(null)).toEqual(new Set());
+});
