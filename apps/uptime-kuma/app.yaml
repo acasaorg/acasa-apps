@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+# icon.svg: by Louis Lam, MIT, unchanged. From
+# https://github.com/louislam/uptime-kuma/blob/2.5.13/public/icon.svg
+id: uptime-kuma
+name: Uptime Kuma
+description: Watches your websites and services, and tells you when one stops working.
+category: monitoring
+version: 2.5.13
+source: https://github.com/louislam/uptime-kuma
+maintainers: [vladsendrix]
+web:
+  service: uptime-kuma
+  port: 3001
+healthCheck:
+  # Answers only once the database is open.
+  path: /api/entry-page
+data: [data]
+minimumMemoryMB: 256
+gpu: none
+networkIdentity: false

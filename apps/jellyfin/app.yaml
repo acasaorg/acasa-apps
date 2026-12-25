@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+# icon.svg: by the Jellyfin project, CC-BY-SA-4.0, unchanged. From
+# https://github.com/jellyfin/jellyfin-ux/blob/69a2b7b1237732a134dd501ff55b9404cf2d1601/logos/SVG/jellyfin-icon--color-on-dark.svg
+id: jellyfin
+name: Jellyfin
+description: Streams your films, series and music to the devices in your home.
+category: media
+version: "12.4"
+source: https://github.com/jellyfin/jellyfin
+maintainers: [vladsendrix]
+web:
+  service: jellyfin
+  port: 8096
+healthCheck:
+  # Not /health: that answers 200 while Jellyfin is still starting. This page
+  # reads the database, and answers 503 until Jellyfin has started.
+  path: /Users/Public
+data: [config, cache, media]
+minimumMemoryMB: 2048
+gpu: optional
+networkIdentity: false

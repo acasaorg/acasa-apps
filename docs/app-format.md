@@ -17,7 +17,7 @@ An app is a folder in `apps/`. Its name is the app's `id`.
 - **No privileged containers, host networking or Docker socket** unless the app cannot work without it. An exception names the service, the kind and the reason. The user sees a visible warning. See the [review policy](review-policy.md).
 - **Secrets are generated on the user's server.** Never write one here.
 - **No published ports.** Containers listen on the server's internal address, and the gateway gives each app its port. That is how acasa keeps an app closed while it checks an update.
-- **Other kinds of ports**, such as AdGuard Home's DNS, are declared under `ports` in `app.yaml`. They can't be held closed, so the app's data is marked as at risk during the check.
+- **Other kinds of ports**, such as AdGuard Home's DNS, are declared under `ports` in `app.yaml`. They can't be held closed, so the app's data is marked as at risk during the check. Such a port must be free on the server. Port 53 often isn't: on Ubuntu, `systemd-resolved` normally listens there, and an app that needs it can't start.
 - **Only known options** are allowed in `compose.yaml`. The list is in [`tools/check.ts`](../tools/check.ts). Adding one needs the owner.
 
 `acasa-hostd` will check the same rules again on the user's server, because it trusts nothing that it didn't check itself.

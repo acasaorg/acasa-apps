@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+# icon.svg: by the Syncthing project, MPL-2.0, unchanged. From
+# https://github.com/syncthing/syncthing/blob/v2.2.0/assets/logo-only.svg
+id: syncthing
+name: Syncthing
+description: Keeps folders the same on your computers, phones and server.
+category: files
+version: 2.2.0
+source: https://github.com/syncthing/syncthing
+maintainers: [vladsendrix]
+web:
+  service: syncthing
+  port: 8384
+ports:
+  - service: syncthing
+    port: 22000
+    protocol: tcp
+    purpose: Files to and from your other devices
+  - service: syncthing
+    port: 22000
+    protocol: udp
+    purpose: Files to and from your other devices, over QUIC
+healthCheck:
+  path: /rest/noauth/health
+# Holds the settings, the keys of this device and the synced folders.
+data: [data]
+minimumMemoryMB: 256
+gpu: none
+networkIdentity: false
