@@ -11,6 +11,9 @@ maintainers: [vladsendrix]
 web:
   service: adguard-home
   port: 80
+# Port 53 has to be free on the server. systemd-resolved holds it on 127.0.0.53,
+# normally on Ubuntu, and Docker then can't open it:
+# https://github.com/AdguardTeam/AdGuardHome/wiki/Docker#resolved-daemon
 ports:
   - service: adguard-home
     port: 53
