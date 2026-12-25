@@ -56,9 +56,14 @@ const REFERENCE = /\burl\((["']?)#([\w.-]+)\1\)/g;
 
 const GRADIENTS = words("linearGradient radialGradient");
 
+/** `mask` and `clip-path` take no other word: `inherit` would make one reference count many times. */
+const ONE_REFERENCE = /^\s*(none|url\((["']?)#[\w.-]+\2\))\s*$/;
+
 const MAX_BYTES = 64 * 1024;
 /** How many elements a browser may have to draw, when it follows every reference. */
 const MAX_DRAWN = 2000;
+/** How long the attributes of all these elements may be together. A long path is slow each time. */
+const MAX_DRAWN_LENGTH = 256 * 1024;
 
 /** What is wrong with an icon. The list is empty when it is fine. */
 export function checkIcon(text: string): string[] {
@@ -150,6 +155,7 @@ function checkReferences(root: Element, say: (problem: string) => void) {
   // Three levels can still multiply. This goes the way a browser does, and gives up at the limit.
   const waiting = [root];
   let drawn = 1;
+  let length = 0;
   for (let element = waiting.pop(); element !== undefined; element = waiting.pop()) {
     const next = [...element.childNodes].filter(isElement);
     for (const id of drawing.get(element) ?? []) {
@@ -157,8 +163,13 @@ function checkReferences(root: Element, say: (problem: string) => void) {
       if (target) next.push(target);
     }
     drawn += next.length;
+    for (const { value } of element.attributes) length += value.length;
     if (drawn > MAX_DRAWN) {
       say(`draws more than ${MAX_DRAWN} elements, counting each repeated one`);
+      return;
+    }
+    if (length > MAX_DRAWN_LENGTH) {
+      say("draws too much, counting each repeated shape");
       return;
     }
     for (const following of next) waiting.push(following);
@@ -206,7 +217,7 @@ function checkElement(element: Element, say: (problem: string) => void) {
     } else if (plain && name === "style") {
       checkStyle(value, where, say);
     } else if (plain && (LOOKS.has(name) || PLACES.has(name))) {
-      if (!onlyDraws(value)) say(`${where} has a value that is not allowed`);
+      if (!onlyDraws(name, value)) say(`${where} has a value that is not allowed`);
     } else if (
       !(plain && NOTES.has(name)) &&
       !(namespaceURI === XML && localName === "space") &&
@@ -225,14 +236,17 @@ function checkStyle(style: string, where: string, say: (problem: string) => void
     const colon = part.indexOf(":");
     const property = part.slice(0, Math.max(colon, 0)).trim();
     if (!LOOKS.has(property)) say(`${where}: "${part}" is not allowed`);
-    else if (!onlyDraws(part.slice(colon + 1))) {
+    else if (!onlyDraws(property, part.slice(colon + 1))) {
       say(`${where}: "${property}" has a value that is not allowed`);
     }
   }
 }
 
 /** Every function in the value is on the list, and url() stays inside the file. */
-function onlyDraws(value: string): boolean {
+function onlyDraws(name: string, value: string): boolean {
+  if (name === "mask" || name === "clip-path") return ONE_REFERENCE.test(value);
+  // Tiny dashes on a few hundred shapes keep a browser busy for more than 25 seconds.
+  if (name === "stroke-dasharray") return value.trim() === "none";
   // Escapes and comments could hide the name of a function.
   if (/\\|\/\*|@/.test(value)) return false;
   // Words and signs one by one. A search for a word before a bracket takes seconds on a long value.

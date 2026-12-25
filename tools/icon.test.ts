@@ -208,6 +208,26 @@ refuses({
     svg(`<g id="a">${"<path/>".repeat(300)}</g>${'<use href="#a"/>'.repeat(10)}`),
     multiplied,
   ],
+  // The reviewer's drawing: the group around each mask has the mask before it.
+  "masks that multiply through inherit": [
+    svg(
+      `<mask id="l0"/><g mask="url(#l0)"><mask id="l1" mask="inherit">${'<path mask="inherit"/>'.repeat(10)}</mask></g>`,
+    ),
+    '"mask" of "path" has a value',
+  ],
+  "clip paths that multiply through inherit in a style": [
+    svg('<g clip-path="url(#a)"><path style="clip-path: INHERIT"/></g>'),
+    '"clip-path" has a value',
+  ],
+  "a long path that is repeated": [
+    svg(`<path id="a" d="${"M0 0 ".repeat(8000)}"/>${'<use href="#a"/>'.repeat(10)}`),
+    "draws too much",
+  ],
+  dashes: [svg('<path stroke-dasharray=".01"/>'), '"stroke-dasharray" of "path" has a value'],
+  "dashes in a style": [
+    svg('<path style="stroke-dasharray:1 2"/>'),
+    '"stroke-dasharray" has a value',
+  ],
   "a file that is too large": [svg(`<path d="${"M0 0 ".repeat(20_000)}"/>`), "larger than 64 KB"],
   "a NUL character": [svg("<title>a\0b</title>"), "control character"],
   "another control character": [svg("<title>a\u001Bb</title>"), "control character"],
@@ -216,6 +236,26 @@ refuses({
     "control character",
   ],
   "a control character as a reference in a text": [svg("<title>&#0;</title>"), "control character"],
+});
+
+for (const word of ["inherit", "initial", "unset", "revert", "var(--a)", "url(#a) url(#b)"]) {
+  test(`refuses ${word} for masks and clip paths`, () => {
+    for (const name of ["mask", "clip-path"]) {
+      for (const attribute of [`${name}="${word}"`, `style="${name}:${word}"`]) {
+        expect(checkIcon(svg(`<path ${attribute}/>`)).join()).toContain(
+          "a value that is not allowed",
+        );
+      }
+    }
+  });
+}
+
+test("accepts none, or one mask and clip path", () => {
+  for (const name of ["mask", "clip-path"]) {
+    for (const value of ["none", "url(#a)", " url('#a') "]) {
+      expect(checkIcon(svg(`<path ${name}="${value}" style="${name}:${value}"/>`))).toEqual([]);
+    }
+  }
 });
 
 test("accepts gradients in everything that is drawn again", () => {

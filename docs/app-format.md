@@ -29,7 +29,8 @@ An icon comes from outside, and an SVG can hold scripts and load other files. So
 - The outermost element is `svg` in the SVG namespace. No DOCTYPE, no processing instructions, no CDATA.
 - **Only listed elements and attributes:** shapes, groups, gradients, masks, clip paths and `use`. No text, patterns, filters, pictures, links to pages or animations. Of the notes that Inkscape leaves, only the usual ones pass.
 - **Links only lead to a place in the file,** as `#name` or `url(#name)`.
-- **A drawing may not multiply.** What a `use` points to may only refer to gradients. The same holds for masks and clip paths, but they may contain a `use`. The icon may draw at most 2,000 elements, counting each repeated one. Otherwise a tiny file could freeze a browser.
+- **A drawing may not multiply.** What a `use` points to may only refer to gradients. The same holds for masks and clip paths, but they may contain a `use`. The icon may draw at most 2,000 elements, counting each repeated one, with 256 KB of attributes in all. `mask` and `clip-path` take only `none` or one `url(#name)`. Otherwise a tiny file could freeze a browser.
+- **No dashed lines** (`stroke-dasharray`), because very small dashes can freeze a browser too. Turn them into paths.
 - At most 64 KB, and no control characters.
 - `style` as an attribute takes the listed properties. A `<style>` element is refused.
 
