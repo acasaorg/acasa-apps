@@ -33,4 +33,4 @@ To add an app, read [Adding an app](docs/adding-an-app.md) and the [contribution
 
 ## Licence
 
-[Apache-2.0](LICENSE). The apps themselves have their own licences.
+[AGPL-3.0-or-later](LICENSE). The apps themselves have their own licences.
