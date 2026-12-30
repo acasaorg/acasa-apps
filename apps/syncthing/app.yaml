@@ -3,11 +3,21 @@
 # https://github.com/syncthing/syncthing/blob/v2.2.0/assets/logo-only.svg
 id: syncthing
 name: Syncthing
+developer: Syncthing Project
 description: Keeps folders the same on your computers, phones and server.
+about: |
+  Syncthing continuously synchronizes folders between your server, laptops and phones directly over encrypted peer-to-peer connections with no third-party cloud in between.
 category: files
 version: 2.2.0
 source: https://github.com/syncthing/syncthing
 maintainers: [vladsendrix]
+envDefaults:
+  - key: PUID
+    default: "1000"
+    description: Numeric Linux user ID for synced files.
+  - key: PGID
+    default: "1000"
+    description: Numeric Linux group ID for synced files.
 web:
   service: syncthing
   port: 8384

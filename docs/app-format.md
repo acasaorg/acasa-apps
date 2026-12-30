@@ -6,6 +6,7 @@ An app is a folder in `apps/`. Its name is the app's `id`.
 | --- | --- | --- |
 | `app.yaml` | What acasa needs to know. The exact fields are in [`schema/app.schema.json`](../schema/app.schema.json) | Yes |
 | `compose.yaml` | The containers | Yes |
+| `changelog.yaml` | Newest-first version timeline combining maintainer upgrade notes and upstream GitHub release summaries ([`schema/changelog.schema.json`](../schema/changelog.schema.json)) | Yes |
 | `icon.svg` | The icon on the home screen | That it only draws, as [described below](#the-icon) |
 | `hooks.yaml` | A database dump before a backup, if the app needs one | No, the format isn't decided |
 | `test/` | Sample data, and a check that the app really works | No, arrives with the upgrade tests |

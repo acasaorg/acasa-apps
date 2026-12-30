@@ -3,11 +3,21 @@
 # https://github.com/dani-garcia/vaultwarden/blob/1.38.0/resources/vaultwarden-icon.svg
 id: vaultwarden
 name: Vaultwarden
+developer: Vaultwarden Project
 description: Keeps your passwords, and works with the Bitwarden apps. Its web page needs HTTPS.
+about: |
+  Vaultwarden is a lightweight, Bitwarden-compatible password manager written in Rust. Pair it with official Bitwarden browser extensions and mobile apps to keep every login and passkey strictly on your own server.
 category: passwords
 version: 1.38.0
 source: https://github.com/dani-garcia/vaultwarden
 maintainers: [vladsendrix]
+envDefaults:
+  - key: SIGNUPS_ALLOWED
+    default: "true"
+    description: Set to false after creating household accounts so strangers cannot register.
+  - key: DOMAIN
+    default: ""
+    description: Public or Tailscale HTTPS URL used for WebAuthn and email links.
 web:
   service: vaultwarden
   port: 80

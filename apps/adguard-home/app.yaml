@@ -3,11 +3,18 @@
 # https://github.com/AdguardTeam/AdGuardHome/blob/v1.0.3/client_v2/public/assets/favicon.svg
 id: adguard-home
 name: AdGuard Home
+developer: AdGuard
 description: Blocks ads and trackers for every device in your home that uses it for DNS.
+about: |
+  AdGuard Home is a network-wide DNS server that blocks ads, trackers and phishing domains across every phone, laptop and smart TV on your home network without installing browser extensions.
 category: network
 version: 1.0.3
 source: https://github.com/AdguardTeam/AdGuardHome
 maintainers: [vladsendrix]
+envDefaults:
+  - key: TZ
+    default: UTC
+    description: Timezone used for query logs and statistics.
 web:
   service: adguard-home
   port: 80

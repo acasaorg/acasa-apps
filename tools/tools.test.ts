@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { type App, isObject, loadApps } from "./apps.ts";
+import { buildBundle } from "./build-index.ts";
 import { check } from "./check.ts";
 import { parseImage, platformsOf } from "./digests.ts";
 
@@ -140,4 +141,58 @@ test("refuses an icon with an attribute that runs code", () => {
 
 test("accepts a good icon", () => {
   expect(check(example({}))).toEqual([]);
+});
+
+test("accepts a valid changelog matching app.yaml version", () => {
+  const app = example({});
+  app.changelog = [
+    {
+      version: "1.0",
+      date: "2026-12-30",
+      githubReleaseTag: "v1.0",
+      breaking: false,
+      maintainerNote: "Clean initial release.",
+      upstreamSummary: "Initial release.",
+    },
+  ];
+  expect(check(app)).toEqual([]);
+});
+
+test("refuses a changelog whose latest version mismatches app.yaml or repeats versions", () => {
+  const app = example({});
+  app.changelog = [
+    { version: "0.9", date: "2026-12-20" },
+    { version: "0.9", date: "2026-12-10" },
+  ];
+  const problems = check(app).join();
+  expect(problems).toContain('must match app.yaml version "1.0"');
+  expect(problems).toContain('duplicate version "0.9"');
+});
+
+test("refuses reserved or duplicate keys in envDefaults and autoSecrets", () => {
+  const problems = check(
+    example(
+      {},
+      {
+        envDefaults: [
+          { key: "APP_DATA", default: "/bad", description: "Reserved" },
+          { key: "TZ", default: "UTC", description: "Timezone" },
+        ],
+        autoSecrets: [{ key: "TZ", description: "Duplicate" }],
+      },
+    ),
+  ).join();
+  expect(problems).toContain("reserved runtime variable");
+  expect(problems).toContain('duplicate env key "TZ"');
+});
+
+test("buildBundle excludes example apps and embeds compose and changelog", async () => {
+  const bundle = buildBundle(await loadApps());
+  expect(bundle.format).toBe("acasa-catalogue-bundle-v1");
+  expect(bundle.apps.length).toBeGreaterThanOrEqual(5);
+  expect(bundle.apps.some((e) => e.app["id"] === "whoami")).toBe(false);
+  for (const entry of bundle.apps) {
+    expect(entry.composeYaml).toContain("services:");
+    expect(entry.iconSvg).toContain("<svg");
+  }
 });

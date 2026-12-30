@@ -1,0 +1,13 @@
+- version: "12.4"
+  date: "2026-12-22"
+  githubReleaseTag: "v10.10.3"
+  securityFix: false
+  breaking: false
+  maintainerNote: "Library scans may re-index metadata on first boot after upgrading from 12.3. Hardware transcoding can be enabled in compose.override.yaml."
+  upstreamSummary: "Faster HLS transcoding startup, improved subtitle burn-in handling, and updated web player controls."
+- version: "12.3"
+  date: "2026-11-12"
+  githubReleaseTag: "v10.10.2"
+  securityFix: true
+  breaking: false
+  upstreamSummary: "Patched media path validation and improved FFmpeg crash recovery."

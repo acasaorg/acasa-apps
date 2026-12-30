@@ -3,11 +3,18 @@
 # https://github.com/louislam/uptime-kuma/blob/2.5.13/public/icon.svg
 id: uptime-kuma
 name: Uptime Kuma
+developer: Louis Lam
 description: Watches your websites and services, and tells you when one stops working.
+about: |
+  Uptime Kuma monitors HTTP services, TCP ports, DNS records and Docker endpoints from your home server, keeping clean uptime graphs and sending alerts when something goes down.
 category: monitoring
 version: 2.5.13
 source: https://github.com/louislam/uptime-kuma
 maintainers: [vladsendrix]
+envDefaults:
+  - key: TZ
+    default: UTC
+    description: Timezone for uptime charts and maintenance windows.
 web:
   service: uptime-kuma
   port: 3001

@@ -1,0 +1,13 @@
+- version: "1.38.0"
+  date: "2026-12-23"
+  githubReleaseTag: "1.32.7"
+  securityFix: true
+  breaking: false
+  maintainerNote: "Bitwarden browser extensions and web vault require HTTPS. Enable Tailscale or a custom HTTPS domain before signing in."
+  upstreamSummary: "Updated embedded web vault, improved passkey compatibility, and hardened Argon2id KDF defaults."
+- version: "1.37.0"
+  date: "2026-11-15"
+  githubReleaseTag: "1.32.5"
+  securityFix: false
+  breaking: false
+  upstreamSummary: "Faster vault sync and improved SMTP diagnostic reporting."

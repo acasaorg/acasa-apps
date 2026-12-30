@@ -1,0 +1,12 @@
+- version: "2.2.0"
+  date: "2026-12-19"
+  githubReleaseTag: "v2.2.0"
+  securityFix: false
+  breaking: false
+  upstreamSummary: "Lower memory footprint during large folder scans and improved QUIC transfer throughput."
+- version: "2.1.0"
+  date: "2026-11-05"
+  githubReleaseTag: "v2.1.0"
+  securityFix: false
+  breaking: false
+  upstreamSummary: "Added smarter conflict naming and faster initial index exchange."

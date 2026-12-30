@@ -1,0 +1,13 @@
+- version: "1.0.3"
+  date: "2026-12-20"
+  githubReleaseTag: "v0.107.56"
+  securityFix: false
+  breaking: false
+  maintainerNote: "Make sure port 53 is free on your host before starting AdGuard Home (Ubuntu's systemd-resolved may bind 127.0.0.53:53)."
+  upstreamSummary: "Improved DNS-over-HTTPS stability, updated built-in filter lists, and reduced idle memory usage."
+- version: "1.0.2"
+  date: "2026-11-18"
+  githubReleaseTag: "v0.107.55"
+  securityFix: true
+  breaking: false
+  upstreamSummary: "Security fixes for DNS rewrite matching and web UI session handling."

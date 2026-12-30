@@ -3,11 +3,21 @@
 # https://github.com/jellyfin/jellyfin-ux/blob/69a2b7b1237732a134dd501ff55b9404cf2d1601/logos/SVG/jellyfin-icon--color-on-dark.svg
 id: jellyfin
 name: Jellyfin
+developer: Jellyfin Project
 description: Streams your films, series and music to the devices in your home.
+about: |
+  Jellyfin is a free, open-source media server that organizes your movies, TV shows, music and home videos with rich metadata and streams them to browsers, phones and TV apps with zero subscriptions or tracking.
 category: media
 version: "12.4"
 source: https://github.com/jellyfin/jellyfin
 maintainers: [vladsendrix]
+envDefaults:
+  - key: TZ
+    default: UTC
+    description: Timezone for scheduled library scans and logs.
+  - key: JELLYFIN_PublishedServerUrl
+    default: ""
+    description: Optional external URL advertised to TV and mobile clients.
 web:
   service: jellyfin
   port: 8096

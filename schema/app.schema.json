@@ -11,7 +11,9 @@
     "id": { "description": "The same as the folder name", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "name": { "description": "Name shown to people", "type": "string", "minLength": 1 },
     "description": { "description": "One sentence that says what the app is for", "type": "string", "minLength": 1, "maxLength": 160 },
-    "category": { "enum": ["photos", "media", "files", "documents", "home", "network", "passwords", "monitoring", "tools"] },
+    "about": { "description": "Longer plain-language overview shown on the app's Store page", "type": "string", "minLength": 1, "maxLength": 4000 },
+    "developer": { "description": "Upstream project or author who develops the app", "type": "string", "minLength": 1, "maxLength": 120 },
+    "category": { "enum": ["ai", "photos", "media", "files", "documents", "home", "network", "passwords", "monitoring", "tools"] },
     "version": { "description": "Version of the app itself", "type": "string", "minLength": 1 },
     "source": { "description": "Where the app's source code is", "type": "string", "pattern": "^https://" },
     "maintainers": { "description": "GitHub names of the people who look after this app here", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" } },
@@ -56,6 +58,34 @@
     "gpu": { "enum": ["none", "optional", "required"] },
     "networkIdentity": { "description": "Whether the app can sign people in by the identity that acasa passes on", "type": "boolean" },
     "settings": { "description": "JSON Schema of the settings that the user fills in", "type": "object" },
+    "envDefaults": {
+      "description": "Typed default environment variables written to the app's .env on first install and shown in the guided .env editor",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "default", "description"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+          "default": { "type": "string" },
+          "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "required": { "type": "boolean" }
+        }
+      }
+    },
+    "autoSecrets": {
+      "description": "Random values generated once on the user's server and written into .env on first install",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+          "description": { "type": "string", "maxLength": 240 }
+        }
+      }
+    },
     "exceptions": {
       "description": "Extra power that the app can't work without. Shown to the user as a warning",
       "type": "array",

@@ -2,9 +2,12 @@
 MAKEFLAGS += --no-print-directory
 READY := node_modules/.installed
 
-.PHONY: check apps format lint types test links secrets digests
+.PHONY: check apps format lint types test links secrets digests index
 check: $(READY)
 	$(MAKE) -j4 --output-sync=target apps format lint types test links secrets
+
+index: $(READY)
+	bun tools/build-index.ts
 
 $(READY): package.json bun.lock
 	bun install --frozen-lockfile

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/acasaorg/acasa-apps/main/schema/changelog.schema.json",
+  "title": "acasa app changelog",
+  "description": "Newest-first version timeline combining maintainer upgrade guidance and upstream GitHub release summaries",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["version", "date"],
+    "properties": {
+      "version": { "type": "string", "minLength": 1 },
+      "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+      "githubReleaseTag": { "type": "string", "minLength": 1, "maxLength": 128 },
+      "securityFix": { "type": "boolean" },
+      "breaking": { "type": "boolean" },
+      "maintainerNote": { "type": "string", "maxLength": 2000 },
+      "upstreamSummary": { "type": "string", "maxLength": 4000 }
+    }
+  }
+}

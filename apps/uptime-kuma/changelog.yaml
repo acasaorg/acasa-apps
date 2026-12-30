@@ -1,0 +1,13 @@
+- version: "2.5.13"
+  date: "2026-12-21"
+  githubReleaseTag: "2.0.0"
+  securityFix: false
+  breaking: true
+  maintainerNote: "Uptime Kuma 2.x migrates its SQLite schema on first startup. acasa snapshots your data folder automatically before starting so you can roll back cleanly if needed."
+  upstreamSummary: "Redesigned status pages, faster SQLite maintenance, and improved notification provider diagnostics."
+- version: "2.5.12"
+  date: "2026-11-28"
+  githubReleaseTag: "1.23.16"
+  securityFix: true
+  breaking: false
+  upstreamSummary: "Security hardening for webhook headers and reverse proxy validation."

@@ -11,6 +11,8 @@ export interface App {
   files: string[];
   app: unknown;
   compose: unknown;
+  composeText?: string | undefined;
+  changelog?: unknown;
   icon: string | undefined;
 }
 
@@ -24,22 +26,27 @@ export async function loadApps(root = APPS): Promise<App[]> {
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .toSorted();
-  const read = async (folder: string, name: string): Promise<unknown> => {
+  const readText = async (folder: string, name: string): Promise<string | undefined> => {
     const file = Bun.file(join(root, folder, name));
-    return (await file.exists()) ? parse(await file.text()) : undefined;
-  };
-  const readIcon = async (folder: string): Promise<string | undefined> => {
-    const file = Bun.file(join(root, folder, "icon.svg"));
     return (await file.exists()) ? await file.text() : undefined;
   };
+  const readYaml = async (folder: string, name: string): Promise<unknown> => {
+    const text = await readText(folder, name);
+    return text !== undefined ? parse(text) : undefined;
+  };
   return Promise.all(
-    folders.map(async (folder) => ({
-      folder,
-      files: await readdir(join(root, folder)),
-      app: await read(folder, "app.yaml"),
-      compose: await read(folder, "compose.yaml"),
-      icon: await readIcon(folder),
-    })),
+    folders.map(async (folder) => {
+      const composeText = await readText(folder, "compose.yaml");
+      return {
+        folder,
+        files: await readdir(join(root, folder)),
+        app: await readYaml(folder, "app.yaml"),
+        compose: composeText !== undefined ? parse(composeText) : undefined,
+        composeText,
+        changelog: await readYaml(folder, "changelog.yaml"),
+        icon: await readText(folder, "icon.svg"),
+      };
+    }),
   );
 }
 
