@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../../schema/app.schema.json
+id: headscale
+name: Headscale
+developer: Juan Font & Contributors
+description: Self-hosted Tailscale control server with the Headplane web admin UI.
+about: |
+  Headscale is an open-source, self-hosted implementation of the Tailscale control server. Paired with Headplane for a clean web admin interface, it lets you run your own private WireGuard mesh network without relying on an external coordination service.
+category: network
+version: 0.29.9
+source: https://github.com/juanfont/headscale
+maintainers: [vladsendrix]
+envDefaults:
+  - key: HEADSCALE_SERVER_URL
+    default: https://headscale.example.com
+    description: Public HTTPS URL that phones and laptops outside your home use to reach this Headscale control plane.
+    required: true
+  - key: HEADSCALE_BASE_DOMAIN
+    default: acasa.internal
+    description: MagicDNS base domain for nodes connected to your self-hosted tailnet.
+  - key: HEADPLANE_ENABLED
+    default: "true"
+    description: Set to true to enable the bundled Headplane web admin interface.
+  - key: TZ
+    default: UTC
+    description: Timezone for Headscale and Headplane logs.
+web:
+  service: headplane
+  port: 3000
+ports:
+  - service: headscale
+    port: 8080
+    protocol: tcp
+    purpose: Headscale coordination server API (put behind HTTPS reverse proxy)
+  - service: headscale
+    port: 3478
+    protocol: udp
+    purpose: Embedded DERP STUN relay for NAT traversal
+healthCheck:
+  path: /admin
+data: [config, data, headplane]
+minimumMemoryMB: 256
+gpu: none
+networkIdentity: false

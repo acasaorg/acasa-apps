@@ -1,0 +1,26 @@
+services:
+  headscale:
+    image: ghcr.io/juanfont/headscale:v0.29.9@sha256:283bc78297214ae91da36c90ac0ee71c81a98afc2d47e0f4bd1eecde049ae1c8
+    restart: unless-stopped
+    command:
+      - serve
+    environment:
+      HEADSCALE_SERVER_URL: ${HEADSCALE_SERVER_URL}
+      HEADSCALE_DNS_BASE_DOMAIN: ${HEADSCALE_BASE_DOMAIN}
+      TZ: ${TZ}
+    volumes:
+      - ${APP_DATA}/config:/etc/headscale
+      - ${APP_DATA}/data:/var/lib/headscale
+
+  headplane:
+    image: ghcr.io/tale/headplane:0.8.4@sha256:689cd5f10ba5b89ee261060864e6eddf2ec7eafb4cc18933d976e6e89af86dff
+    restart: unless-stopped
+    depends_on:
+      - headscale
+    environment:
+      HEADPLANE_HEADSCALE_URL: http://headscale:8080
+      HEADPLANE_INTEGRATION_ENABLED: ${HEADPLANE_ENABLED}
+      TZ: ${TZ}
+    volumes:
+      - ${APP_DATA}/headplane:/var/lib/headplane
+      - ${APP_DATA}/config:/etc/headscale

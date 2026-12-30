@@ -1,0 +1,13 @@
+- version: "0.29.9"
+  date: "2026-12-28"
+  githubReleaseTag: "v0.29.9"
+  securityFix: true
+  breaking: false
+  maintainerNote: "Bundled with Headplane 0.8.4. Point a public HTTPS domain at port 8080 so devices outside your home can register and roam."
+  upstreamSummary: "Latest stable Headscale release with improved embedded DERP handling, ACL policy checks, and Tailscale client compatibility."
+- version: "0.29.8"
+  date: "2026-12-10"
+  githubReleaseTag: "v0.29.8"
+  securityFix: false
+  breaking: false
+  upstreamSummary: "Stability improvements for node registration, SQLite WAL maintenance, and MagicDNS updates."
